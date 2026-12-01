@@ -27,6 +27,7 @@ public class AuthController {
   @Transactional
   Object register(@RequestBody Map<String, Object> b, HttpServletRequest r) {
     a.checkOrigin(r);
+    require(a.localPublicAuthEnabled, 403, "请前往主平台注册");
     a.rate("register:" + r.getRemoteAddr(), 12);
     String name = str(b, "username").trim().toLowerCase(Locale.ROOT),
       password = str(b, "password");
@@ -82,6 +83,11 @@ public class AuthController {
         a.passwords.matches(p, str(u, "password_hash")),
       401,
       "账号或密码不正确"
+    );
+    require(
+      a.localPublicAuthEnabled || "OPERATOR".equals(str(u, "role")),
+      403,
+      "请前往主平台登录"
     );
     a.createSession(str(u, "id"), "local", r, response);
     s.audit(str(u, "id"), "LOGIN_LOCAL", str(u, "id"));

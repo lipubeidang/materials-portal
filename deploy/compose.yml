@@ -29,6 +29,7 @@ services:
       DB_USER: materials
       DB_PASSWORD: ${DB_PASSWORD}
       APP_ORIGIN: ${APP_ORIGIN:?Set public HTTPS origin}
+      LOCAL_PUBLIC_AUTH_ENABLED: ${LOCAL_PUBLIC_AUTH_ENABLED:-false}
       BOOTSTRAP_USER: ${BOOTSTRAP_USER:-operator}
       BOOTSTRAP_PASSWORD: ${BOOTSTRAP_PASSWORD:?Set bootstrap password}
       RESOURCE_BASE_URL: ${RESOURCE_BASE_URL:-http://171.221.175.91:50003}

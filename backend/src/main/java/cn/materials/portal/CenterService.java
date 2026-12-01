@@ -243,6 +243,8 @@ public class CenterService {
       now()
     );
     require(pending != null, 400, "认证已过期或已使用，请重新登录");
+    String bind = str(pending, "bind_user");
+    require(a.localPublicAuthEnabled || !bind.isBlank(), 403, "请前往主平台登录");
     require(
       MessageDigest.isEqual(
         str(pending, "browser_hash").getBytes(StandardCharsets.UTF_8),
@@ -290,7 +292,6 @@ public class CenterService {
       502,
       "中心用户唯一标识未返回，请核对字段配置"
     );
-    String bind = str(pending, "bind_user");
     var identity = s.one(
       "SELECT user_id FROM external_identities WHERE external_id=?",
       external

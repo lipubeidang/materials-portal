@@ -16,6 +16,7 @@ spring:
     time-zone: Asia/Shanghai
 app:
   origin: ${APP_ORIGIN:http://localhost:5173}
+  local-public-auth-enabled: ${LOCAL_PUBLIC_AUTH_ENABLED:false}
   production: ${APP_PRODUCTION:false}
   secure-cookie: ${SECURE_COOKIE:false}
   uploads: ${UPLOAD_DIR:./uploads}

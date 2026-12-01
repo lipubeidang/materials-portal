@@ -6,7 +6,13 @@ import ContentPage from "./pages/ContentPage.vue";
 import Login from "./pages/Login.vue";
 import Account from "./pages/Account.vue";
 import Feedback from "./pages/Feedback.vue";
-import { initialize, state, notify, recordVisit } from "./api";
+import {
+  initialize,
+  state,
+  notify,
+  recordVisit,
+  mainPlatformLoginPath,
+} from "./api";
 import { recordCenterVisit } from "./center-visits";
 import "./style.css";
 import "./styles/portal.css";
@@ -30,8 +36,21 @@ const router = createRouter({
     { path: "/columns/:slug", component: ContentPage },
     { path: "/content/:id", component: ContentPage },
     { path: "/search", component: ContentPage },
-    { path: "/login", component: Login },
-    { path: "/register", component: Login },
+    {
+      path: "/login",
+      component: Login,
+      meta: { authPage: true, publicAuth: true },
+    },
+    {
+      path: "/register",
+      component: Login,
+      meta: { authPage: true, publicAuth: true },
+    },
+    {
+      path: "/operator/login",
+      component: Login,
+      meta: { authPage: true, operatorLogin: true },
+    },
     { path: "/account", component: Account, meta: { login: true } },
     { path: "/feedback", component: Feedback },
     {
@@ -55,8 +74,12 @@ const router = createRouter({
 const ready = initialize();
 router.beforeEach(async (to) => {
   await ready;
-  if ((to.meta.login || to.meta.operator) && !state.user.authenticated)
-    return "/login";
+  if (to.meta.publicAuth && !state.localPublicAuthEnabled) {
+    window.location.replace(mainPlatformLoginPath);
+    return false;
+  }
+  if (to.meta.operator && !state.user.authenticated) return "/operator/login";
+  if (to.meta.login && !state.user.authenticated) return "/login";
   if (to.meta.operator && state.user.role !== "OPERATOR") {
     notify("仅操作员可以访问内容管理", true);
     return "/";

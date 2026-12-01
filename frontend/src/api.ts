@@ -1,5 +1,6 @@
 import { reactive } from "vue";
 export type Row = Record<string, any>;
+export const mainPlatformLoginPath = "/api/public/main-platform-login";
 export const state = reactive({
   user: { authenticated: false } as Row,
   site: {} as Row,
@@ -7,6 +8,7 @@ export const state = reactive({
   notice: "",
   error: "",
   centerEnabled: false,
+  localPublicAuthEnabled: false,
   ready: false,
   totalVisits: null as number | null,
   contentCategoryId: "",
@@ -68,9 +70,12 @@ export async function initialize() {
     await Promise.all([
       refreshSite(),
       refreshUser(),
-      api("/api/public/auth-config").then(
-        (v) => (state.centerEnabled = v.centerEnabled),
-      ),
+      api<{ centerEnabled: boolean; localPublicAuthEnabled: boolean }>(
+        "/api/public/auth-config",
+      ).then((config) => {
+        state.centerEnabled = config.centerEnabled;
+        state.localPublicAuthEnabled = config.localPublicAuthEnabled === true;
+      }),
     ]);
   } catch (e) {
     notify((e as Error).message, true);
