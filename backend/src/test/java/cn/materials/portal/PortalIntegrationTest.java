@@ -24,6 +24,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
     "app.demo=false",
     "app.uploads=./target/test-uploads",
     "app.center.enabled=false",
+    "app.local-public-auth-enabled=true",
   }
 )
 @AutoConfigureMockMvc

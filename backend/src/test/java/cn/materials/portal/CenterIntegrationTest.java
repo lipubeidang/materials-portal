@@ -26,6 +26,7 @@ import org.springframework.test.web.servlet.MvcResult;
     "app.demo=false",
     "app.origin=http://portal.example:50010",
     "app.center.enabled=true",
+    "app.local-public-auth-enabled=true",
     "app.center.client-id=test-client",
     "app.center.client-secret=0123456789abcdefEXTRA",
     "app.center.callback=http://localhost:5173/auth/center/callback",

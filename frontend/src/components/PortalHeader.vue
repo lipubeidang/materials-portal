@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useRoute } from "vue-router";
-import { state, logout, categoryPath } from "../api";
+import { state, logout, categoryPath, mainPlatformLoginPath } from "../api";
 import materialsDataCenterLogo from "../assets/国家新材料大数据中心彩色.png";
 import portalLogo from "../assets/portal-logo.png";
 const props = defineProps<{ home?: boolean }>();
@@ -125,11 +125,17 @@ function hasDropdown(id: string) {
           <span>退出登录</span>
         </button>
       </template>
-      <template v-else>
+      <template v-else-if="state.localPublicAuthEnabled">
         <RouterLink to="/login" class="account-button account-primary"
           >登录</RouterLink
         >
         <RouterLink to="/register" class="account-button">注册</RouterLink>
+      </template>
+      <template v-else>
+        <a :href="mainPlatformLoginPath" class="account-button account-primary"
+          >登录</a
+        >
+        <a :href="mainPlatformLoginPath" class="account-button">注册</a>
       </template>
     </div>
   </div>

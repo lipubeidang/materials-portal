@@ -27,6 +27,9 @@ public class Auth {
   @Value("${app.origin}")
   String origin;
 
+  @Value("${app.local-public-auth-enabled}")
+  boolean localPublicAuthEnabled;
+
   public Auth(Store s) {
     this.s = s;
   }

@@ -6,6 +6,7 @@ import materialsDataCenterLogo from "../assets/国家新材料大数据中心彩
 const route = useRoute(),
   router = useRouter();
 const isRegister = computed(() => route.path === "/register");
+const isOperatorLogin = computed(() => route.meta.operatorLogin === true);
 const form = reactive({
   username: "",
   name: "",
@@ -30,7 +31,7 @@ const handleSubmit = async () => {
       router.push("/login");
     } else {
       await refreshUser();
-      router.push("/");
+      router.push(isOperatorLogin.value ? "/operator" : "/");
     }
   } catch (e) {
     error.value = (e as Error).message;
@@ -74,12 +75,22 @@ const handleSubmit = async () => {
         </div>
         <form class="auth-form" @submit.prevent="handleSubmit">
           <span class="mini-label">欢迎来到{{ state.site.name }}</span>
-          <h2>{{ isRegister ? "创建账号" : "账号登录" }}</h2>
+          <h2>
+            {{
+              isOperatorLogin
+                ? "操作员登录"
+                : isRegister
+                  ? "创建账号"
+                  : "账号登录"
+            }}
+          </h2>
           <p>
             {{
-              isRegister
-                ? "注册后可使用本站个人中心"
-                : "使用本地账号，或通过中心统一认证进入"
+              isOperatorLogin
+                ? "使用本站操作员账号进入内容管理后台"
+                : isRegister
+                  ? "注册后可使用本站个人中心"
+                  : "使用本地账号，或通过中心统一认证进入"
             }}
           </p>
           <div
@@ -122,7 +133,7 @@ const handleSubmit = async () => {
             {{
               busy ? "处理中…" : isRegister ? "注册普通人员账号" : "登录"
             }}</button
-          ><template v-if="!isRegister"
+          ><template v-if="!isRegister && !isOperatorLogin"
             ><div class="divider">其他登录方式</div>
             <a
               v-if="state.centerEnabled"
@@ -134,7 +145,7 @@ const handleSubmit = async () => {
               中心统一认证尚未配置，当前可使用本地账号。
             </p></template
           >
-          <p class="auth-switch">
+          <p v-if="!isOperatorLogin" class="auth-switch">
             {{ isRegister ? "已有账号？" : "还没有账号？" }}
             <RouterLink :to="isRegister ? '/login' : '/register'">{{
               isRegister ? "立即登录" : "注册账号"

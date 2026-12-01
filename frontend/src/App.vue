@@ -5,8 +5,8 @@ import { state, logout } from "./api";
 import PortalHeader from "./components/PortalHeader.vue";
 import PortalFooter from "./components/PortalFooter.vue";
 const route = useRoute();
-const admin = computed(() => route.path.startsWith("/operator"));
-const auth = computed(() => ["/login", "/register"].includes(route.path));
+const admin = computed(() => !!route.meta.operator);
+const auth = computed(() => !!route.meta.authPage);
 const home = computed(() => route.path === "/");
 </script>
 <template>
