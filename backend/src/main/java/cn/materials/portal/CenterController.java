@@ -36,10 +36,6 @@ public class CenterController {
   @GetMapping("/auth/center/login")
   void login(HttpServletRequest r, HttpServletResponse response)
     throws IOException {
-    if (!a.localPublicAuthEnabled) {
-      mainPlatformLogin(response);
-      return;
-    }
     try {
       response.sendRedirect(center.start(r, response, null));
     } catch (org.springframework.web.server.ResponseStatusException e) {

@@ -125,17 +125,17 @@ function hasDropdown(id: string) {
           <span>退出登录</span>
         </button>
       </template>
-      <template v-else-if="state.localPublicAuthEnabled">
+      <template v-else>
         <RouterLink to="/login" class="account-button account-primary"
           >登录</RouterLink
         >
-        <RouterLink to="/register" class="account-button">注册</RouterLink>
-      </template>
-      <template v-else>
-        <a :href="mainPlatformLoginPath" class="account-button account-primary"
-          >登录</a
+        <RouterLink
+          v-if="state.localPublicAuthEnabled"
+          to="/register"
+          class="account-button"
+          >注册</RouterLink
         >
-        <a :href="mainPlatformLoginPath" class="account-button">注册</a>
+        <a v-else :href="mainPlatformLoginPath" class="account-button">注册</a>
       </template>
     </div>
   </div>

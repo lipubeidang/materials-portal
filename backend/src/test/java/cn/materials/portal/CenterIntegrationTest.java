@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.MvcResult;
     "app.demo=false",
     "app.origin=http://portal.example:50010",
     "app.center.enabled=true",
-    "app.local-public-auth-enabled=true",
+    "app.local-public-auth-enabled=false",
     "app.center.client-id=test-client",
     "app.center.client-secret=0123456789abcdefEXTRA",
     "app.center.callback=http://localhost:5173/auth/center/callback",
@@ -130,9 +130,13 @@ class CenterIntegrationTest {
       .perform(get("/auth/center/login"))
       .andExpect(status().is3xxRedirection())
       .andReturn();
-    var params = query(response.getResponse().getRedirectedUrl());
+    String location = response.getResponse().getRedirectedUrl();
+    assertEquals("/oauth/authorize", URI.create(location).getPath());
+    var params = query(location);
+    assertEquals("code", params.get("responseType"));
     assertEquals("test-client", params.get("clientId"));
     assertEquals("SM4", params.get("code_challenge_method"));
+    assertFalse(params.containsKey("scope"));
     String tx = query(params.get("redirectUri")).get("tx");
     String raw = response
       .getResponse()

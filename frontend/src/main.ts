@@ -39,7 +39,7 @@ const router = createRouter({
     {
       path: "/login",
       component: Login,
-      meta: { authPage: true, publicAuth: true },
+      meta: { authPage: true },
     },
     {
       path: "/register",

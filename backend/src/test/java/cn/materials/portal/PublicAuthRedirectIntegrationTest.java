@@ -28,13 +28,14 @@ class PublicAuthRedirectIntegrationTest {
   @Autowired Auth auth;
 
   @Test
-  void sendsPublicVisitorsToMainPlatformAndRejectsLocalRegistration() throws Exception {
+  void sendsRegistrationToMainPlatformAndRejectsLocalRegistration() throws Exception {
     mvc.perform(get("/api/public/auth-config"))
       .andExpect(status().isOk())
       .andExpect(jsonPath("$.localPublicAuthEnabled").value(false));
-    for (String path : new String[] { "/api/public/main-platform-login", "/auth/center/login" }) {
-      mvc.perform(get(path)).andExpect(redirectedUrl("https://biomedtech.matbd.cn/auth/login"));
-    }
+    mvc.perform(get("/api/public/main-platform-login"))
+      .andExpect(redirectedUrl("https://biomedtech.matbd.cn/auth/login"));
+    mvc.perform(get("/auth/center/login"))
+      .andExpect(redirectedUrlPattern("http://localhost:5173/login?error=*"));
     mvc.perform(submit("/api/auth/register", Map.of(
       "username", "new_member", "name", "New member", "password", "Test-Member-2026!"
     ))).andExpect(status().isForbidden()).andExpect(cookie().doesNotExist("PORTAL_SESSION"));
