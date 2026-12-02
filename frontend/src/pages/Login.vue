@@ -1,12 +1,21 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { send, state, refreshUser, notify } from "../api";
+import {
+  send,
+  state,
+  refreshUser,
+  notify,
+  mainPlatformLoginPath,
+} from "../api";
 import materialsDataCenterLogo from "../assets/国家新材料大数据中心彩色.png";
 const route = useRoute(),
   router = useRouter();
 const isRegister = computed(() => route.path === "/register");
 const isOperatorLogin = computed(() => route.meta.operatorLogin === true);
+const isCenterLogin = computed(
+  () => route.path === "/login" && !state.localPublicAuthEnabled,
+);
 const form = reactive({
   username: "",
   name: "",
@@ -73,7 +82,60 @@ const handleSubmit = async () => {
           <div class="auth-story-grid" aria-hidden="true"></div>
           <div class="auth-orb" aria-hidden="true">◈</div>
         </div>
-        <form class="auth-form" @submit.prevent="handleSubmit">
+        <section
+          v-if="isCenterLogin"
+          class="auth-form center-login"
+          aria-labelledby="center-login-title"
+        >
+          <h2 id="center-login-title">账号登录</h2>
+          <p class="center-login-description">
+            使用中心账号认证，完成后返回本站。
+          </p>
+          <div v-if="route.query.error" class="inline-error" role="alert">
+            {{ route.query.error }}
+          </div>
+          <a
+            v-if="state.centerEnabled"
+            class="center-login-button"
+            href="/auth/center/login"
+          >
+            <span class="center-login-icon" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path
+                  d="M12 22c4-1.7 8-4.4 8-9.9V6l-8-3-8 3v6.1C4 17.6 8 20.3 12 22Z"
+                />
+                <path d="m8.8 12.3 2.1 2.1 4.4-4.4" />
+              </svg>
+            </span>
+            <span>中心统一认证登录</span>
+            <svg
+              class="center-login-arrow"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 12h15m-6-6 6 6-6 6" />
+            </svg>
+          </a>
+          <p v-else class="inline-error" role="status">
+            中心统一认证暂不可用，请稍后重试。
+          </p>
+          <p class="auth-switch center-login-register">
+            还没有账号？ <a :href="mainPlatformLoginPath">注册账号</a>
+          </p>
+        </section>
+        <form v-else class="auth-form" @submit.prevent="handleSubmit">
           <span class="mini-label">欢迎来到{{ state.site.name }}</span>
           <h2>
             {{
@@ -160,3 +222,73 @@ const handleSubmit = async () => {
     </footer>
   </div>
 </template>
+
+<style scoped>
+.center-login h2 {
+  margin: 0 0 12px;
+  color: #173552;
+  font-size: 34px;
+}
+.center-login > .center-login-description {
+  margin: 0 0 32px;
+  color: #516a80;
+  font-size: 15px;
+}
+.center-login-button {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 14px;
+  min-height: 66px;
+  padding: 12px 16px;
+  border: 1px solid #185789;
+  border-radius: 10px;
+  background: #185789;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: background-color 160ms ease;
+}
+.center-login-button:hover {
+  background: #104572;
+}
+.center-login-button:focus-visible {
+  outline: 3px solid #488cb8;
+  outline-offset: 4px;
+}
+.center-login-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 15%);
+}
+.center-login-icon svg {
+  width: 24px;
+  height: 24px;
+}
+.center-login-arrow {
+  width: 20px;
+  height: 20px;
+}
+.center-login > .center-login-register {
+  margin: 22px 0 0;
+  color: #516a80;
+  font-size: 14px;
+}
+.center-login-register a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 700px) {
+  .center-login h2 {
+    font-size: 28px;
+  }
+  .center-login-button {
+    gap: 10px;
+    font-size: 16px;
+  }
+}
+</style>

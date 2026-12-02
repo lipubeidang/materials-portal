@@ -67,7 +67,7 @@ Docker/MySQL/HTTPS 部署仍须在目标 Linux 服务器验证。Windows 的 `.c
 
 ### 登录与权限
 
-- 门户默认将公开登录和注册引导至主平台。操作员可在 `/operator/login` 使用本站账号。需要恢复原公开登录注册时，在 `deploy/.env` 设置 `LOCAL_PUBLIC_AUTH_ENABLED=true`，并重建后端容器。
+- 门户默认通过中心统一认证登录，注册入口引导至主平台。操作员可在 `/operator/login` 使用本站账号。需要恢复本站公开密码登录和注册时，在 `deploy/.env` 设置 `LOCAL_PUBLIC_AUTH_ENABLED=true`，并重建后端容器。
 
 - 本地注册、密码哈希、安全会话、退出、修改密码和其他会话失效。
 - 普通人员无法访问操作员接口，服务端不接受注册请求中的角色提升。
