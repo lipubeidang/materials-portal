@@ -34,10 +34,15 @@ public class CenterController {
   }
 
   @GetMapping("/auth/center/login")
-  void login(HttpServletRequest r, HttpServletResponse response)
-    throws IOException {
+  void login(
+    @RequestParam(defaultValue = "") String entry,
+    HttpServletRequest r,
+    HttpServletResponse response
+  ) throws IOException {
     try {
-      response.sendRedirect(center.start(r, response, null));
+      response.sendRedirect(
+        center.start(r, response, null, "biomedtech".equals(entry))
+      );
     } catch (org.springframework.web.server.ResponseStatusException e) {
       response.sendRedirect(
         a.location("/login?error=") +
@@ -60,7 +65,7 @@ public class CenterController {
       403,
       "请验证当前账号密码"
     );
-    return Map.of("url", center.start(r, response, str(user, "user_id")));
+    return Map.of("url", center.start(r, response, str(user, "user_id"), false));
   }
 
   @GetMapping("/auth/center/callback")
@@ -71,8 +76,7 @@ public class CenterController {
     HttpServletResponse response
   ) throws IOException {
     try {
-      center.callback(tx, code, r, response);
-      response.sendRedirect(a.location("/account"));
+      response.sendRedirect(a.location(center.callback(tx, code, r, response)));
     } catch (org.springframework.web.server.ResponseStatusException e) {
       response.sendRedirect(
         a.location("/login?error=") +

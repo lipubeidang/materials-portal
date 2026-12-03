@@ -18,6 +18,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class CenterService {
 
+  private static final String HOME_BROWSER_PREFIX = "home.";
+
   final Store s;
   final Auth a;
   final Environment env;
@@ -123,12 +125,13 @@ public class CenterService {
   String start(
     HttpServletRequest request,
     HttpServletResponse response,
-    String bind
+    String bind,
+    boolean returnHome
   ) {
     configured();
     a.rate("center-start:" + request.getRemoteAddr(), 30);
     String transaction = a.random(),
-      browser = a.random(),
+      browser = (returnHome ? HOME_BROWSER_PREFIX : "") + a.random(),
       verifier = a.random() + a.random();
     String callback = config("callback");
     require(
@@ -230,7 +233,7 @@ public class CenterService {
     return current == null ? "" : String.valueOf(current);
   }
 
-  void callback(
+  String callback(
     String tx,
     String code,
     HttpServletRequest request,
@@ -243,12 +246,11 @@ public class CenterService {
       now()
     );
     require(pending != null, 400, "认证已过期或已使用，请重新登录");
+    String browser = Auth.cookie(request, "CENTER_BROWSER");
     require(
       MessageDigest.isEqual(
         str(pending, "browser_hash").getBytes(StandardCharsets.UTF_8),
-        Auth.hash(Auth.cookie(request, "CENTER_BROWSER")).getBytes(
-          StandardCharsets.UTF_8
-        )
+        Auth.hash(browser).getBytes(StandardCharsets.UTF_8)
       ),
       400,
       "认证浏览器不匹配"
@@ -323,7 +325,7 @@ public class CenterService {
         bind
       );
       s.audit(bind, "BIND_CENTER", external);
-      return;
+      return "/account";
     }
     if (identity != null) uid = str(identity, "user_id");
     else {
@@ -372,6 +374,8 @@ public class CenterService {
       session.get("token_hash")
     );
     s.audit(uid, "LOGIN_CENTER", external);
+    // The browser hash above also authenticates the destination prefix.
+    return browser.startsWith(HOME_BROWSER_PREFIX) ? "/" : "/account";
   }
 
   synchronized void check(Map<String, Object> original) {
