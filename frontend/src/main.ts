@@ -72,8 +72,26 @@ const router = createRouter({
   ],
 });
 const ready = initialize();
-router.beforeEach(async (to) => {
+const biomedtechOrigin = "https://biomedtech.matbd.cn";
+function fromBiomedtech() {
+  try {
+    return new URL(document.referrer).origin === biomedtechOrigin;
+  } catch {
+    return false;
+  }
+}
+router.beforeEach(async (to, from) => {
   await ready;
+  if (
+    to.path === "/" &&
+    !from.matched.length &&
+    state.centerEnabled &&
+    !state.user.authenticated &&
+    (to.query.entry === "biomedtech" || fromBiomedtech())
+  ) {
+    window.location.replace("/auth/center/login?entry=biomedtech");
+    return false;
+  }
   if (to.meta.publicAuth && !state.localPublicAuthEnabled) {
     window.location.replace(mainPlatformLoginPath);
     return false;

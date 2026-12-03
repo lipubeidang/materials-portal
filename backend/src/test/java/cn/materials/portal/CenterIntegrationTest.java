@@ -126,8 +126,12 @@ class CenterIntegrationTest {
   }
 
   Start start() throws Exception {
+    return start("");
+  }
+
+  Start start(String entry) throws Exception {
     MvcResult response = mvc
-      .perform(get("/auth/center/login"))
+      .perform(get("/auth/center/login").param("entry", entry))
       .andExpect(status().is3xxRedirection())
       .andReturn();
     String location = response.getResponse().getRedirectedUrl();
@@ -149,6 +153,10 @@ class CenterIntegrationTest {
   }
 
   Cookie complete(Start start) throws Exception {
+    return complete(start, "/account");
+  }
+
+  Cookie complete(Start start, String destination) throws Exception {
     var result = mvc
       .perform(
         get("/auth/center/callback")
@@ -156,7 +164,7 @@ class CenterIntegrationTest {
           .param("code", "OC-test")
           .cookie(start.browser())
       )
-      .andExpect(redirectedUrl("http://portal.example:50010/account"))
+      .andExpect(redirectedUrl("http://portal.example:50010" + destination))
       .andReturn();
     String cookie = result
       .getResponse()
@@ -168,6 +176,34 @@ class CenterIntegrationTest {
     return new Cookie(
       "PORTAL_SESSION",
       cookie.split(";", 2)[0].substring("PORTAL_SESSION=".length())
+    );
+  }
+
+  @Test
+  void biomedtechEntryReturnsToHomepageWithCenterSession() throws Exception {
+    var pending = start("biomedtech");
+    var modifiedBrowser = new Cookie(
+      "CENTER_BROWSER",
+      pending.browser().getValue().substring("home.".length())
+    );
+    mvc
+      .perform(
+        get("/auth/center/callback")
+          .param("tx", pending.tx())
+          .param("code", "OC-test")
+          .cookie(modifiedBrowser)
+      )
+      .andExpect(
+        redirectedUrlPattern("http://portal.example:50010/login?error=*")
+      );
+    Cookie session = complete(pending, "/");
+    var result = mvc
+      .perform(get("/api/auth/me").cookie(session))
+      .andExpect(status().isOk())
+      .andReturn();
+    assertEquals(
+      "center",
+      s.decode(result.getResponse().getContentAsString()).get("source")
     );
   }
 
